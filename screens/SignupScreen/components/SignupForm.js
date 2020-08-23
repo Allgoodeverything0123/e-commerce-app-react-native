@@ -5,17 +5,14 @@ import {
   View,
   Text,
   TouchableOpacity,
-  TextInput,
   Keyboard,
   TouchableWithoutFeedback,
   ActivityIndicator,
 } from 'react-native';
 //Animation
-import * as Animatable from 'react-native-animatable';
+import { TextInput } from 'react-native-paper';
 //Colors
 import Colors from '../../../utils/Colors';
-//Icon
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import CustomText from '../../../components/UI/CustomText';
 //Redux
 import { useDispatch } from 'react-redux';
@@ -56,7 +53,6 @@ const renderField = ({
   icon,
   showPass,
   passIcon,
-  placeholder,
   setShowPass,
   showConfirmPass,
   setshowConfirmPass,
@@ -64,77 +60,43 @@ const renderField = ({
   input: { onChange, ...restInput },
 }) => {
   return (
-    <View
-      style={{
-        flexDirection: 'column',
-        height: 80,
-        alignItems: 'flex-start',
-        width: '100%',
-        marginBottom: 5,
-      }}
-    >
-      <View
+    <View>
+      <TextInput
+        label={label}
+        underlineColorAndroid={Colors.light_green}
+        underlineColor={Colors.light_green}
+        theme={{ colors: { primary: Colors.leave_green } }}
+        left={<TextInput.Icon name={icon} color={Colors.lighter_green} />}
         style={{
-          height: 60,
-          width: '100%',
-          borderBottomWidth: 1,
-          borderBottomColor: Colors.grey,
+          backgroundColor: 'transparent',
         }}
-      >
-        <CustomText
-          style={{
-            fontSize: 15,
-            fontWeight: '500',
-            width: '100%',
-            color: Colors.lighter_green,
-          }}
-        >
-          {label}
-        </CustomText>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <MaterialCommunityIcons
-            name={icon}
-            size={22}
-            color={Colors.lighter_green}
-          />
-          <TextInput
-            style={{
-              height: 37,
-              padding: 5,
-              width: '80%',
-              marginLeft: 10,
-            }}
-            placeholder={placeholder}
-            keyboardType={keyboardType}
-            onChangeText={onChange}
-            secureTextEntry={secureTextEntry}
-            {...restInput}
-          />
-          {passIcon === 'pass' ? (
-            <TouchableWithoutFeedback
-              onPress={() => setShowPass((prev) => !prev)}
-            >
-              <MaterialCommunityIcons
-                name={!showPass ? 'eye-off-outline' : 'eye-outline'}
-                size={22}
-                color={Colors.lighter_green}
-              />
-            </TouchableWithoutFeedback>
+        right={
+          passIcon === 'pass' ? (
+            <TextInput.Icon
+              name={showPass ? 'eye' : 'eye-off'}
+              color={Colors.light_green}
+              onPress={() => {
+                setShowPass((prev) => !prev);
+              }}
+            />
           ) : passIcon === 'confirm' ? (
-            <TouchableWithoutFeedback
-              onPress={() => setshowConfirmPass((prev) => !prev)}
-            >
-              <MaterialCommunityIcons
-                name={!showConfirmPass ? 'eye-off-outline' : 'eye-outline'}
-                size={22}
-                color={Colors.lighter_green}
-              />
-            </TouchableWithoutFeedback>
+            <TextInput.Icon
+              name={showConfirmPass ? 'eye' : 'eye-off'}
+              color={Colors.light_green}
+              onPress={() => {
+                setshowConfirmPass((prev) => !prev);
+              }}
+            />
           ) : (
-            <View />
-          )}
-        </View>
-      </View>
+            <></>
+          )
+        }
+        keyboardType={keyboardType}
+        onChangeText={onChange}
+        secureTextEntry={secureTextEntry}
+        {...restInput}
+      />
+
       {touched && error && (
         <Text style={{ color: 'red', marginVertical: 5 }}>{error}</Text>
       )}
@@ -142,9 +104,8 @@ const renderField = ({
   );
 };
 
-const SignupComponent = (props) => {
+const Signup = (props) => {
   const { handleSubmit, reset } = props;
-  const [isSignup, setIsSignup] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showConfirmPass, setshowConfirmPass] = useState(false);
@@ -158,21 +119,14 @@ const SignupComponent = (props) => {
   const submit = async (values) => {
     setLoading(true);
     try {
-      if (!isSignup) {
-        await dispatch(AuthActions.Login(values.email, values.password));
-        if (!unmounted.current) {
-          setLoading(false);
-        }
-      } else {
-        await dispatch(
-          AuthActions.SignUp(values.username, values.email, values.password)
-        );
-        setLoading(false);
-        reset();
-        setIsSignup(false);
-        if (!unmounted.current) {
-          alert('Sign Up Successfully');
-        }
+      await dispatch(
+        AuthActions.SignUp(values.username, values.email, values.password)
+      );
+      setLoading(false);
+      reset();
+      setIsSignup(false);
+      if (!unmounted.current) {
+        alert('Sign Up Successfully');
       }
     } catch (err) {
       throw err;
@@ -180,95 +134,51 @@ const SignupComponent = (props) => {
   };
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <Animatable.View
+      <View
         style={{
-          flex: 1,
           flexDirection: 'column',
           marginHorizontal: 20,
-          justifyContent: 'flex-end',
-          flex: 1,
         }}
-        animation='slideInUp'
       >
-        {!isSignup ? (
-          <View>
-            <Field
-              name='email'
-              keyboardType='email-address'
-              label='Email'
-              icon='email-outline'
-              placeholder='Email của bạn'
-              component={renderField}
-            />
-            <Field
-              name='password'
-              keyboardType='default'
-              label='Mật Khẩu'
-              component={renderField}
-              secureTextEntry={!showPass ? true : false}
-              placeholder='Mật khẩu của bạn'
-              passIcon='pass'
-              icon='lock-outline'
-              showPass={showPass}
-              setShowPass={setShowPass}
-            />
-          </View>
-        ) : (
-          <Animatable.View animation='slideInUp'>
-            <Field
-              name='username'
-              keyboardType='default'
-              label='Tên của bạn'
-              component={renderField}
-              placeholder='Tên của bạn'
-              icon='account-outline'
-            />
-            <Field
-              name='email'
-              keyboardType='email-address'
-              label='Email'
-              icon='email-outline'
-              placeholder='Email của bạn'
-              component={renderField}
-            />
-            <Field
-              name='password'
-              keyboardType='default'
-              label='Mật Khẩu'
-              component={renderField}
-              secureTextEntry={!showPass ? true : false}
-              placeholder='Mật khẩu của bạn'
-              icon='lock-outline'
-              passIcon='pass'
-              showPass={showPass}
-              setShowPass={setShowPass}
-            />
-            <Field
-              name='confirmpassword'
-              keyboardType='default'
-              label='Xác Nhận Mật Khẩu'
-              component={renderField}
-              secureTextEntry={!showConfirmPass ? true : false}
-              placeholder='Xác nhận mật khẩu'
-              passIcon='confirm'
-              icon='lock-outline'
-              showConfirmPass={showConfirmPass}
-              setshowConfirmPass={setshowConfirmPass}
-            />
-          </Animatable.View>
-        )}
-
-        <View style={styles.group}>
-          <TouchableOpacity
-            onPress={() => {
-              props.navigation.navigate('ForgetPwScreen');
-            }}
-          >
-            <CustomText style={{ ...styles.textSignSmall, fontWeight: '600' }}>
-              Quên mật khẩu ?
-            </CustomText>
-          </TouchableOpacity>
+        <View>
+          <Field
+            name='username'
+            keyboardType='default'
+            label='Your Name'
+            component={renderField}
+            icon='id-card'
+          />
+          <Field
+            name='email'
+            keyboardType='email-address'
+            label='Email'
+            icon='email'
+            component={renderField}
+          />
+          <Field
+            name='password'
+            keyboardType='default'
+            label='Password'
+            component={renderField}
+            secureTextEntry={showPass ? false : true}
+            passIcon='pass'
+            icon='lock'
+            showPass={showPass}
+            setShowPass={setShowPass}
+          />
+          <Field
+            name='confirmpassword'
+            keyboardType='default'
+            label='Confirm Password'
+            component={renderField}
+            secureTextEntry={showConfirmPass ? false : true}
+            passIcon='confirm'
+            icon='lock'
+            showConfirmPass={showConfirmPass}
+            setshowConfirmPass={setshowConfirmPass}
+          />
         </View>
+
         <TouchableOpacity
           onPress={handleSubmit(submit)}
           style={{ marginVertical: 10, alignItems: 'center' }}
@@ -281,56 +191,31 @@ const SignupComponent = (props) => {
                   size='small'
                   color='#fff'
                 />
-              ) : !isSignup ? (
-                'Đăng nhập'
               ) : (
-                'Đăng ký'
+                'REGISTER'
               )}
             </CustomText>
           </View>
         </TouchableOpacity>
-        <View>
-          <TouchableOpacity
-            onPress={() => {
-              setIsSignup((prevState) => !prevState);
-            }}
-          >
-            <CustomText style={styles.textSignSmall}>
-              {isSignup ? (
-                <CustomText>Đăng nhập</CustomText>
-              ) : (
-                <CustomText>
-                  Chưa phải thành viên,
-                  <CustomText style={{ fontFamily: 'geoMetricBold' }}>
-                    Đăng ký
-                  </CustomText>
-                </CustomText>
-              )}
-            </CustomText>
-          </TouchableOpacity>
-        </View>
-        <View style={{ flex: 1 }} />
-      </Animatable.View>
+      </View>
     </TouchableWithoutFeedback>
   );
 };
 const styles = StyleSheet.create({
-  group: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
   signIn: {
     width: '100%',
-    height: 45,
+    height: 50,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 5,
     flexDirection: 'row',
     backgroundColor: Colors.lighter_green,
+    marginTop: 20,
   },
   textSign: {
     fontSize: 15,
     color: '#fff',
+    fontWeight: '600',
   },
   textSignSmall: {
     color: Colors.lighter_green,
@@ -340,6 +225,6 @@ const styles = StyleSheet.create({
 const SignupForm = reduxForm({
   form: 'contact', // a unique identifier for this form
   validate, // <--- validation function given to redux-form
-})(SignupComponent);
+})(Signup);
 
 export default SignupForm;

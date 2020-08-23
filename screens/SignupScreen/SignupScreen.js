@@ -5,36 +5,47 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   TouchableOpacity,
+  ScrollView,
+  Dimensions,
+  ImageBackground,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-//Animation
-import * as Animatable from 'react-native-animatable';
 //Components
-import SignUpForm from './components/SignupForm';
+import SignupForm from './components/SignupForm';
 //Icon
-import { Feather } from '@expo/vector-icons';
-import { ScrollView } from 'react-native-gesture-handler';
+import { Ionicons } from '@expo/vector-icons';
 
-const SignUpScreen = (props) => {
+const { height, width } = Dimensions.get('window');
+
+const SignUpScreen = ({ navigation }) => {
   return (
     <View style={styles.container}>
-      <Animatable.View animation='zoomIn' style={styles.header}>
-        <TouchableOpacity
-          onPress={() => {
-            props.navigation.navigate('Home');
-          }}
-          style={{ position: 'absolute', top: 50, left: 20 }}
-        >
-          <Feather name='arrow-left-circle' size={30} color='#fff' />
-        </TouchableOpacity>
-        <Text style={styles.title}>Welcome</Text>
-      </Animatable.View>
+      <ImageBackground
+        style={{ flex: 1, position: 'absolute', height, width }}
+        source={require('../../assets/Images/flower3.jpg')}
+        blurRadius={10}
+      ></ImageBackground>
+
+      <TouchableOpacity
+        onPress={() => {
+          navigation.goBack();
+        }}
+        style={{ position: 'absolute', top: 50, left: 20 }}
+      >
+        <Ionicons name='ios-arrow-back' size={35} color={Colors.light_green} />
+      </TouchableOpacity>
+
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.title}>REGISTER</Text>
+        </View>
+      </View>
       <KeyboardAvoidingView
         behavior={Platform.OS == 'ios' ? 'padding' : null}
         style={styles.footer}
       >
         <ScrollView>
-          <SignUpForm navigation={props.navigation} />
+          <SignupForm navigation={navigation} />
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -44,28 +55,20 @@ const SignUpScreen = (props) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.bg,
   },
   header: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.bg,
+    marginTop: height * 0.2,
+    marginBottom: 40,
+    marginHorizontal: 20,
   },
+
   title: {
-    color: '#fff',
-    fontSize: 45,
+    color: Colors.light_green,
+    fontSize: 40,
     fontWeight: 'bold',
+    letterSpacing: 5,
   },
-  footer: {
-    flex: 3,
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    paddingVertical: 20,
-    // overflow: 'hidden',
-    zIndex: -2,
-  },
+  footer: {},
   text: {
     color: '#fff',
   },
